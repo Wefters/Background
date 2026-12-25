@@ -1,0 +1,39 @@
+{
+  "name": "background",
+  "manifestVersion": 6,
+  "wefter": ">=1.1.0-0 <2",
+  "platforms": ["android", "ios"],
+  "permissions": {
+    "android": [
+      "android.permission.INTERNET",
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.RECEIVE_BOOT_COMPLETED"
+    ],
+    "ios": {}
+  },
+  "nativeDependencies": {
+    "android": {
+      "gradle": ["androidx.work:work-runtime:2.10.1"]
+    }
+  },
+  "android": {
+    "manifestEntries": [
+      {
+        "type": "receiver",
+        "name": ".BackgroundBootReceiver",
+        "exported": true,
+        "intentFilters": [{ "action": "android.intent.action.BOOT_COMPLETED" }]
+      }
+    ]
+  },
+  "ios": {
+    "infoPlist": {
+      "UIBackgroundModes": ["fetch", "processing"]
+    },
+    "backgroundTasks": ["dev.wefter.background.refresh", "dev.wefter.background.processing"]
+  },
+  "methods": ["save", "run", "trigger", "cancel", "cancelAll", "list", "history", "getStatus"],
+  "backgroundMethods": ["save", "run", "trigger", "cancel", "list", "history"],
+  "hooks": [],
+  "events": ["background:finished", "background:event", "background:log"]
+}
