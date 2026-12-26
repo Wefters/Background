@@ -145,6 +145,12 @@ final class BackgroundJobs {
         }
     }
 
+    /// Asks for time to run jobs when something woke the app without opening it. The time ends when no job is due.
+    /// Main thread.
+    func stayAwake() {
+        if UIApplication.shared.applicationState == .background { _ = openWindow(isLong: false) }
+    }
+
     /// Asks iOS for time after the app was left. Main thread.
     private func openWindow(isLong: Bool) -> Window? {
         var id = UIBackgroundTaskIdentifier.invalid

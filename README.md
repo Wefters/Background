@@ -61,6 +61,8 @@ The first run is due at once. Call this at every app start if you like: a job th
 
 - `{ every: "1h" }`: again and again, every 15 minutes at the shortest.
 - `{ on: "appStart" }`, `"appForeground"`, `"appBackground"` or `"boot"` (Android only; iOS rejects with `UNSUPPORTED_TRIGGER`).
+- `{ on: "push" }`: a silent message from your server, with [`@wefterjs/push-notification`](https://github.com/Wefters/Push-Notification#silent-messages). The task gets `{ data, link }` as `event`.
+- `{ on: "notificationAction" }`: a notification button that doesn't open the app, with [`@wefterjs/notifications`](https://github.com/Wefters/Notification#buttons). The task gets `{ id, actionId, input, data }`.
 - `{ on: "orderPaid" }`: an event of your own, started with `Background.trigger("orderPaid", { order: 42 })`.
 
 Times are milliseconds, or text such as `"30s"`, `"15m"`, `"1h"` or `"2d"`.
@@ -85,7 +87,11 @@ The message is sent now, or when the network returns, even if the app is closed 
 `{ secret: "apiToken" }` is read from `@wefterjs/secure-storage` when the request is sent, so the value is never saved with the job. Store it with `availableInBackground: true`, or it can't be read while an iPhone is locked:
 
 ```ts
-await SecureStorage.set({ key: "apiToken", value: token, availableInBackground: true });
+await SecureStorage.set({
+  key: "apiToken",
+  value: token,
+  availableInBackground: true,
+});
 ```
 
 `saveTo: "feed"` stores the response with `@wefterjs/storage` under that key.
@@ -111,7 +117,9 @@ import { FinalError, onTask, sendToApp } from "@wefterjs/background/worker";
 import { Storage } from "@wefterjs/storage";
 
 onTask<{ list: string }>("refreshFeed", async ({ data, signal }) => {
-  const response = await fetch(`https://api.example.com/${data.list}`, { signal });
+  const response = await fetch(`https://api.example.com/${data.list}`, {
+    signal,
+  });
   if (response.status === 404) throw new FinalError("This list is gone.");
   if (!response.ok) throw new Error(`The server answered ${response.status}`);
   await Storage.set({ key: "feed", value: await response.json() });
@@ -126,7 +134,7 @@ onTask<{ list: string }>("refreshFeed", async ({ data, signal }) => {
 
 ### Plugins that work in the background
 
-Storage, SecureStorage (values stored with `availableInBackground` while an iPhone is locked), Network, Device and Background itself. Other calls reject with `NOT_AVAILABLE_IN_BACKGROUND`. Plugin authors list theirs in [`backgroundMethods`](https://wefter.dev/plugin/plugin-json-reference).
+Storage, SecureStorage (values stored with `availableInBackground` while an iPhone is locked), Notifications, Network, Device and Background itself. Other calls reject with `NOT_AVAILABLE_IN_BACKGROUND`. Plugin authors list theirs in [`backgroundMethods`](https://wefter.dev/plugin/plugin-json-reference).
 
 A job can call one of these methods without a script: `run: { plugin: "storage", method: "set", payload: { … } }`.
 

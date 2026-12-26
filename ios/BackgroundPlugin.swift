@@ -60,6 +60,8 @@ final class BackgroundPlugin: WefterPlugin {
     /// Starts the jobs that wait for an event.
     // @WefterMethod
     func trigger(payload: [String: Any], callback: @escaping (Result<Any, Error>) -> Void) throws {
+        // A push or a notification's button may have woken the app for some seconds.
+        BackgroundJobs.shared.stayAwake()
         answer(callback) { ["jobs": try $0.trigger(payload["event"] as? String ?? "", data: payload["data"])] }
     }
 

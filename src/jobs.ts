@@ -8,8 +8,17 @@ import { WefterBridgeError, type WefterErrorCode } from "@wefterjs/core";
 /** A length of time: milliseconds, or text such as `"30s"`, `"15m"`, `"1h"` or `"2d"`. */
 export type Duration = number | string;
 
-/** Things the app or the phone does that can start a job. Any other name is an event of your own. */
-export type SystemEvent = "appStart" | "appForeground" | "appBackground" | "boot";
+/**
+ * Things that can start a job by themselves. Any other name is an event of your own.
+ *
+ * - `appStart`, `appForeground`, `appBackground`: the user opens or leaves the app.
+ * - `boot`: the phone started. Android only.
+ * - `push`: a silent message from your server arrived (`@wefterjs/push-notification`). The run's data is `{ data, link }`.
+ * - `notificationAction`: the user pressed a notification's button that doesn't open the app
+ *   (`@wefterjs/notifications`). The run's data is `{ id, actionId, input, data, link, source }`, and
+ *   `onNotificationAction` isn't called.
+ */
+export type SystemEvent = "appStart" | "appForeground" | "appBackground" | "boot" | "push" | "notificationAction";
 
 /** When a scheduled job runs: again and again, or each time an event happens. */
 export type JobTrigger =
