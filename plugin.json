@@ -34,6 +34,10 @@
   },
   "methods": ["save", "run", "trigger", "cancel", "cancelAll", "list", "history", "getStatus"],
   "backgroundMethods": ["save", "run", "trigger", "cancel", "list", "history"],
+  "backgroundRunner": {
+    "runtime": "@wefterjs/background/runtime",
+    "ready": "@wefterjs/background/ready"
+  },
   "hooks": [],
   "events": ["background:finished", "background:event", "background:log"]
 }
